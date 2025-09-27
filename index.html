@@ -1,0 +1,280 @@
+index.html: <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mentor Support Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <!-- Upload Section -->
+    <div id="upload-section" class="upload-box">
+      <h1>Upload Student Data</h1>
+      <button id="uploadBtn">Upload Data</button>
+      <p class="note">(Dummy upload for demo)</p>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" style="display: none">
+      <header class="topbar">
+        <h1>Mentor Support Dashboard</h1>
+      </header>
+
+      <!-- Timetable Section -->
+      <section class="card">
+        <h2>Mentor Counselling Timetable</h2>
+        <table id="timetable">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Session 1</th>
+              <th>Session 2</th>
+              <th>Session 3</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Charts -->
+      <div class="charts">
+        <div class="card">
+          <h2>Dropout Risk Distribution</h2>
+          <canvas id="riskChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Behaviour Trend Analysis</h2>
+          <canvas id="behaviourChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Student Table -->
+      <section class="card student-section">
+        <h2>Student Risk Overview</h2>
+        <table id="student-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Risk Level</th>
+              <th>Attendance</th>
+              <th>Marks</th>
+              <th>Fees Due</th>
+              <th>Behaviour</th>
+              <th>Previous vs Improved</th>
+              <th>Suggestions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+
+    <script>
+      // Demo Student Data
+      const students = [
+        {
+          name: "Asha",
+          attendance: 82,
+          marks: 68,
+          fees: 0,
+          behaviour: 8,
+          prevMarks: 60,
+        },
+        {
+          name: "Ravi",
+          attendance: 50,
+          marks: 40,
+          fees: 2000,
+          behaviour: 5,
+          prevMarks: 42,
+        },
+        {
+          name: "Kiran",
+          attendance: 90,
+          marks: 85,
+          fees: 0,
+          behaviour: 9,
+          prevMarks: 80,
+        },
+        {
+          name: "Meena",
+          attendance: 60,
+          marks: 55,
+          fees: 1000,
+          behaviour: 6,
+          prevMarks: 50,
+        },
+        {
+          name: "Arjun",
+          attendance: 70,
+          marks: 45,
+          fees: 1500,
+          behaviour: 4,
+          prevMarks: 40,
+        },
+        {
+          name: "Sneha",
+          attendance: 95,
+          marks: 92,
+          fees: 0,
+          behaviour: 10,
+          prevMarks: 90,
+        },
+        {
+          name: "Vikram",
+          attendance: 40,
+          marks: 30,
+          fees: 3000,
+          behaviour: 3,
+          prevMarks: 35,
+        },
+        {
+          name: "Lakshmi",
+          attendance: 88,
+          marks: 78,
+          fees: 500,
+          behaviour: 7,
+          prevMarks: 70,
+        },
+      ];
+
+      // Risk Scoring
+      function computeRisk(s) {
+        let score = 0;
+        if (s.attendance < 75) score += 30;
+        if (s.marks < 50) score += 30;
+        if (s.fees > 0) score += 20;
+        if (s.behaviour < 6) score += 20;
+        return score;
+      }
+
+      function getRiskLevel(score) {
+        if (score >= 60) return { level: "High Risk", color: "red" };
+        if (score >= 30) return { level: "Moderate Risk", color: "yellow" };
+        return { level: "Low Risk", color: "green" };
+      }
+
+      function getSuggestions(s) {
+        const sugs = [];
+        if (s.attendance < 75)
+          sugs.push("Improve attendance tracking with parents.");
+        if (s.marks < 50) sugs.push("Offer extra tutoring sessions.");
+        if (s.fees > 0) sugs.push("Assist with financial aid/scholarships.");
+        if (s.behaviour < 6) sugs.push("Schedule counselling for behaviour.");
+        if (sugs.length === 0) sugs.push("Doing well. Continue encouragement!");
+        return sugs;
+      }
+
+      function renderDashboard() {
+        const tbody = document.querySelector("#student-table tbody");
+        tbody.innerHTML = "";
+
+        let high = 0,
+          moderate = 0,
+          low = 0;
+        let names = [],
+          behaviours = [];
+        let highRisk = [],
+          moderateRisk = [],
+          lowRisk = [];
+
+        students.forEach((s) => {
+          const score = computeRisk(s);
+          const { level, color } = getRiskLevel(score);
+          const sugs = getSuggestions(s);
+          const improvement = s.marks - s.prevMarks;
+
+          if (level === "High Risk") {
+            high++;
+            highRisk.push(s.name);
+          } else if (level === "Moderate Risk") {
+            moderate++;
+            moderateRisk.push(s.name);
+          } else {
+            low++;
+            lowRisk.push(s.name);
+          }
+
+          names.push(s.name);
+          behaviours.push(s.behaviour);
+
+          const row = document.createElement("tr");
+          row.className = color;
+          row.innerHTML = `
+          <td>${s.name}</td>
+          <td><span class="highlight ${color}">${level}</span></td>
+          <td>${s.attendance}%</td>
+          <td>${s.marks}</td>
+          <td>₹${s.fees}</td>
+          <td>${s.behaviour}/10</td>
+          <td>${s.prevMarks} → <b>${s.marks}</b> (${
+            improvement >= 0 ? "+" + improvement : improvement
+          })</td>
+          <td><ul>${sugs.map((sg) => <li>${sg}</li>).join("")}</ul></td>
+        `;
+          tbody.appendChild(row);
+        });
+
+        // Charts
+        new Chart(document.getElementById("riskChart"), {
+          type: "bar",
+          data: {
+            labels: ["High Risk", "Moderate Risk", "Low Risk"],
+            datasets: [
+              {
+                label: "Number of Students",
+                data: [high, moderate, low],
+                backgroundColor: ["#dc3545", "#ffc107", "#28a745"],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+          },
+        });
+
+        new Chart(document.getElementById("behaviourChart"), {
+          type: "line",
+          data: {
+            labels: names,
+            datasets: [
+              {
+                label: "Behaviour Score",
+                data: behaviours,
+                borderColor: "#007bff",
+                backgroundColor: "rgba(0,123,255,0.2)",
+                fill: true,
+                tension: 0.3,
+              },
+            ],
+          },
+          options: { responsive: true },
+        });
+
+        // Timetable
+        const timetable = document.querySelector("#timetable tbody");
+        timetable.innerHTML = "";
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+        const sessions = [...highRisk, ...moderateRisk, ...lowRisk];
+
+        for (let i = 0; i < days.length; i++) {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+          <td>${days[i]}</td>
+          <td>${sessions[i * 3] || "-"}</td>
+          <td>${sessions[i * 3 + 1] || "-"}</td>
+          <td>${sessions[i * 3 + 2] || "-"}</td>
+        `;
+          timetable.appendChild(row);
+        }
+      }
+
+      document.getElementById("uploadBtn").addEventListener("click", () => {
+        document.getElementById("upload-section").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        renderDashboard();
+      });
+    </script>
+  </body>
+</html>
