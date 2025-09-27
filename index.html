@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,15 +7,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
-    <!-- Upload Section -->
-    <div id="upload-section" class="upload-box">
-      <h1>Upload Student Data</h1>
-      <button id="uploadBtn">Upload Data</button>
-      <p class="note">(Dummy upload for demo)</p>
-    </div>
-
     <!-- Dashboard -->
-    <div id="dashboard" style="display: none">
+    <div id="dashboard">
       <header class="topbar">
         <h1>Mentor Support Dashboard</h1>
       </header>
@@ -138,7 +131,7 @@
         },
       ];
 
-      // Risk Scoring
+      // Risk Functions
       function computeRisk(s) {
         let score = 0;
         if (s.attendance < 75) score += 30;
@@ -201,17 +194,17 @@
           const row = document.createElement("tr");
           row.className = color;
           row.innerHTML = `
-          <td>${s.name}</td>
-          <td><span class="highlight ${color}">${level}</span></td>
-          <td>${s.attendance}%</td>
-          <td>${s.marks}</td>
-          <td>₹${s.fees}</td>
-          <td>${s.behaviour}/10</td>
-          <td>${s.prevMarks} → <b>${s.marks}</b> (${
+        <td>${s.name}</td>
+        <td><span class="highlight ${color}">${level}</span></td>
+        <td>${s.attendance}%</td>
+        <td>${s.marks}</td>
+        <td>₹${s.fees}</td>
+        <td>${s.behaviour}/10</td>
+        <td>${s.prevMarks} → <b>${s.marks}</b> (${
             improvement >= 0 ? "+" + improvement : improvement
           })</td>
-          <td><ul>${sugs.map((sg) => <li>${sg}</li>).join("")}</ul></td>
-        `;
+        <td><ul>${sugs.map((sg) => `<li>${sg}</li>`).join("")}</ul></td>
+      `;
           tbody.appendChild(row);
         });
 
@@ -257,24 +250,19 @@
         timetable.innerHTML = "";
         const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
         const sessions = [...highRisk, ...moderateRisk, ...lowRisk];
-
         for (let i = 0; i < days.length; i++) {
           const row = document.createElement("tr");
-          row.innerHTML = `
-          <td>${days[i]}</td>
-          <td>${sessions[i * 3] || "-"}</td>
-          <td>${sessions[i * 3 + 1] || "-"}</td>
-          <td>${sessions[i * 3 + 2] || "-"}</td>
-        `;
+          row.innerHTML = `<td>${days[i]}</td><td>${
+            sessions[i * 3] || "-"
+          }</td><td>${sessions[i * 3 + 1] || "-"}</td><td>${
+            sessions[i * 3 + 2] || "-"
+          }</td>`;
           timetable.appendChild(row);
         }
       }
 
-      document.getElementById("uploadBtn").addEventListener("click", () => {
-        document.getElementById("upload-section").style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
-        renderDashboard();
-      });
+      // Render dashboard on page load
+      renderDashboard();
     </script>
   </body>
 </html>
